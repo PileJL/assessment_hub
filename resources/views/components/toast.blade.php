@@ -12,7 +12,7 @@
     x-transition:leave="transition ease-in duration-200"
     x-transition:leave-start="opacity-100"
     x-transition:leave-end="opacity-0"
-    class="fixed top-5 right-5 z-50 pointer-events-none"
+    class="fixed inset-x-4 top-4 sm:left-auto sm:right-5 sm:top-5 z-50 pointer-events-none"
     style="display: none;"
 >
     <div class="bg-green-600 text-white px-6 py-3 rounded-xl shadow-lg flex items-center gap-3">

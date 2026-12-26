@@ -10,9 +10,14 @@
     --color-primary: #0F1729;
     --color-secondary: #0f2156;
     --color-background: #f9fafc;
-    --color-muted: #7c7c85;
+    --color-muted: #6b6b75;
     --color-red: #f24142;
     --color-green: #329876;
     --color-orange: #f2a10a;
     --color-yellow: #fbff00;
+}
+
+/* Keep Alpine elements hidden until Alpine has started */
+[x-cloak] {
+    display: none !important;
 }

@@ -44,54 +44,38 @@ new class extends Component
 };
 ?>
 
-<div class="flex flex-col gap-3">
-    
-    <div class="flex justify-between items-center">
-        {{-- back button--}}
-        <a x-data="{ loading: false }" @click="loading = true" href="{{ route('home') }}" wire:navigate class="flex gap-3 items-center text-primary font-medium rounded-lg hover:bg-green hover:text-white px-3 py-1 w-fit">
-            <x-icons.back size="size-3.5"/>
-            <span x-show="!loading">Back</span>
-            <span x-show="loading"><x-icons.loading  size="size-5" /></span>
-        </a>
+<div class="flex flex-col gap-4">
+    <div class="flex items-center justify-between">
+        <x-back-link :href="route('home')"/>
         {{-- logout button --}}
-        <a x-data="{ loading: false }" @click="loading = true" href="/logout" wire:navigate class="flex gap-1 items-center text-primary text-sm font-medium rounded-lg border border-muted/30 pl-3 pr-4 py-1 w-fit cursor-pointer shadow-sm">
-            <x-icons.logout size="size-5"/>
+        <a x-data="{ loading: false }" @click="loading = true" href="{{ route('logout') }}" class="flex w-fit items-center gap-1.5 rounded-lg border border-muted/30 bg-white px-3 py-2 text-sm font-medium text-primary shadow-sm transition-colors hover:bg-muted/10">
+            <x-icons.logout size="size-4"/>
             <span x-show="!loading">Log out</span>
-            <span x-show="loading"><x-icons.loading  size="size-5" /></span>
+            <span x-cloak x-show="loading"><x-icons.loading size="size-5"/></span>
         </a>
     </div>
-    
+
     {{-- page header --}}
-    <div class="flex justify-between items-center text-background">
-        {{-- header text --}}
-        <x-page-header>Admin Dashboard</x-page-header>
+    <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0">
+            <x-page-header>Admin Dashboard</x-page-header>
+            <p class="text-sm text-muted">{{ $this->applicants->total() }} {{ Str::plural('applicant', $this->applicants->total()) }}</p>
+        </div>
         {{-- add applicant button --}}
-        <a x-data="{ loading: false }" @click="loading = true" href="{{ route('admin-dashboard.create') }}" wire:navigate class="flex gap-2 items-center bg-secondary text-sm font-medium rounded-lg pl-3 pr-4 py-2 w-fit cursor-pointer shadow-sm">
+        <a x-data="{ loading: false }" @click="loading = true" href="{{ route('admin-dashboard.create') }}" wire:navigate class="flex w-fit shrink-0 items-center gap-2 rounded-lg bg-secondary px-3 py-2.5 text-sm font-medium text-background shadow-sm transition hover:opacity-90">
             <x-icons.add size="size-4"/>
             <span x-show="!loading">Applicant</span>
-            <span x-show="loading"><x-icons.loading  size="size-5" /></span>
+            <span x-cloak x-show="loading"><x-icons.loading size="size-5"/></span>
         </a>
-
     </div>
 
-    {{-- filters --}}
-    <div class="flex flex-col gap-2 lg:flex-row lg:gap-0 lg:justify-between mt-2">
-        {{-- search filter --}}
-        <x-filters.search/>
-    </div>
+    <x-filters.search/>
 
-    {{-- table --}}
-    <div>
-        @if ($this->applicants->count() > 0)
-            <x-applicant-table :applicants="$this->applicants"/>
-        @else
-            <x-fillers.table-empty isFiltered="{{ $applicantIdSearchText || $applicantNameSearchText }}"/>
-        @endif
-    </div>
+    @if ($this->applicants->count() > 0)
+        <x-applicant-table :applicants="$this->applicants"/>
+    @else
+        <x-fillers.table-empty :isFiltered="$applicantIdSearchText !== '' || $applicantNameSearchText !== ''"/>
+    @endif
 
-    {{-- pagination --}}
-    <div>
-        {{ $this->applicants->links(data: ['scrollTo' => false]) }}
-    </div>
-
+    {{ $this->applicants->links(data: ['scrollTo' => false]) }}
 </div>

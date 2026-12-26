@@ -1,41 +1,45 @@
-@props(['applicants' => null])
+@props(['applicants'])
 
-<div>
-    <div class="border border-muted/50 shadow-sm w-fit min-w-full">
-        <table class="w-full text-left border-collapse">
-            {{-- Table Header --}}
-            <thead class="bg-primary text-background">
-                <tr>
-                    <x-table-head class="whitespace-nowrap" style="width: 20%;">Applicant ID</x-table-head>
-                    <x-table-head class="whitespace-nowrap hidden sm:table-cell" style="width: 20%;">Datetime ( GMT+8 )</x-table-head>
-                    <x-table-head class="whitespace-nowrap" style="width: 60%;">Name</x-table-head>
+<div class="overflow-hidden rounded-xl border border-muted/20 bg-white shadow-sm">
+    {{-- phones: one tappable row per applicant --}}
+    <ul class="divide-y divide-muted/15 sm:hidden">
+        @foreach ($applicants as $applicant)
+            <li wire:key="row-{{ $applicant->applicantID }}">
+                <a href="{{ route('admin-dashboard.edit', $applicant->applicantID) }}" wire:navigate
+                    class="flex items-center gap-3 px-4 py-3 active:bg-muted/10">
+                    <div class="min-w-0 flex-1">
+                        <div class="truncate text-sm font-medium text-primary">{{ $applicant->fullName }}</div>
+                        <div class="mt-0.5 flex flex-wrap gap-x-2 text-xs text-muted">
+                            <span>ID {{ $applicant->applicantID }}</span>
+                            <span>{{ $applicant->timestampCreatedAt->format('M d, Y, h:i A') }}</span>
+                        </div>
+                    </div>
+                    <x-icons.chevron-right size="size-4 shrink-0 text-muted/60"/>
+                </a>
+            </li>
+        @endforeach
+    </ul>
+
+    {{-- larger screens: table (fixed layout, so long names are cut off instead of widening the page) --}}
+    <table class="hidden w-full table-fixed border-collapse text-left sm:table">
+        <thead class="bg-primary text-background">
+            <tr>
+                <x-table-head class="w-48">Applicant ID</x-table-head>
+                <x-table-head>Name</x-table-head>
+                <x-table-head class="w-56">Datetime (GMT+8)</x-table-head>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-muted/15">
+            @foreach ($applicants as $applicant)
+                <tr wire:key="{{ $applicant->applicantID }}" class="relative transition-colors hover:bg-muted/10">
+                    <x-table-data>
+                        <a href="{{ route('admin-dashboard.edit', $applicant->applicantID) }}" wire:navigate
+                            class="font-medium text-primary after:absolute after:inset-0">{{ $applicant->applicantID }}</a>
+                    </x-table-data>
+                    <x-table-data class="truncate text-primary" title="{{ $applicant->fullName }}">{{ $applicant->fullName }}</x-table-data>
+                    <x-table-data class="whitespace-nowrap text-xs text-muted">{{ $applicant->timestampCreatedAt->format('M d, Y | h:i:s A') }}</x-table-data>
                 </tr>
-            </thead>
-
-            {{-- Table Body --}}
-            <tbody class="divide-y divide-muted/50">
-                @foreach ($applicants as $applicant)
-                    <tr wire:key="{{ $applicant->applicantID }}"
-                        class="relative hover:bg-gray-200 transition-colors group">
-                        {{-- applicant ID --}}
-                        <x-table-data class="text-left" style="width: 20%;">
-                            <a href="{{ route('admin-dashboard.edit', $applicant->applicantID) }}"
-                                wire:navigate
-                                class="font-medium text-primary after:absolute after:inset-0 cursor-default">
-                                    {{ $applicant->applicantID }}
-                            </a>
-                        </x-table-data>
-                        {{-- Datetime --}}
-                        <x-table-data class="font-normal text-muted text-xs whitespace-nowrap hidden sm:table-cell text-left" style="width: 20%;">
-                            {{ $applicant->timestampCreatedAt->format('M d, Y | h:i:s A') }}
-                        </x-table-data>
-                        {{-- applicant name --}}
-                        <x-table-data class="font-normal text-primary max-w-80 truncate whitespace-nowrap text-left" style="width: 60%;" title="{{ $applicant->fullName }}">
-                            {{ $applicant->fullName }}
-                        </x-table-data>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
+            @endforeach
+        </tbody>
+    </table>
 </div>

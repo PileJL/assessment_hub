@@ -2,9 +2,9 @@
 
 @php
     $bgClass = match ($result) {
-        'Underweight' => 'bg-orange',
+        'Underweight' => 'bg-amber-600',
         'Normal'      => 'bg-green',
-        'Overweight'  => 'bg-yellow-400',
+        'Overweight'  => 'bg-orange-600',
         'Obese'       => 'bg-red',
         default       => 'bg-gray-500',
     };

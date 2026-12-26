@@ -37,15 +37,23 @@ class Applicant extends Model
         return $this->hasOne(HealthFitness::class, 'applicantID', 'applicantID');
     }
 
-    public function scopeByApplicantID(Builder $query, string $applicantID)
+    /**
+     * Text that is not a valid ID matches nothing; Postgres would otherwise throw an error.
+     */
+    public function scopeByApplicantID(Builder $query, ?string $applicantID)
     {
-        return $query->when($applicantID, fn(Builder $q) => $q->where('applicantID', $applicantID));
+        $applicantID = trim($applicantID ?? '');
+        if ($applicantID === '') return $query;
+
+        $id = filter_var(ltrim($applicantID, '0') ?: '0', FILTER_VALIDATE_INT);
+
+        return $id === false ? $query->whereRaw('1 = 0') : $query->where('applicantID', $id);
     }
 
     public function scopeByApplicantName(Builder $query, ?string $fullName)
     {
         return $query->when($fullName, function (Builder $q) use ($fullName) {
-            $q->where('fullName', 'like', '%' . $fullName . '%');
+            $q->whereLike('fullName', '%' . trim($fullName) . '%');
         });
     }
 }

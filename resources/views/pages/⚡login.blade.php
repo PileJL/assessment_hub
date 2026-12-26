@@ -27,17 +27,13 @@ new class extends Component
 };
 ?>
 
-<div class="flex flex-col min-h-screen justify-center items-center pb-20">
+<div class="flex min-h-[calc(100dvh-2rem)] flex-col items-center justify-center pb-10 sm:min-h-[calc(100dvh-3rem)]">
     <div class="space-y-4 min-w-full sm:min-w-fit">
         {{-- back button --}}
-        <a x-data="{ loading: false }" @click="loading = true" href="/" wire:navigate class="flex gap-3 items-center text-primary font-medium rounded-lg hover:bg-green hover:text-white px-3 py-1 w-fit">
-            <x-icons.back size="size-3.5"/>
-            <span x-show="!loading">Back</span>
-            <span x-show="loading"><x-icons.loading  size="size-5" /></span>
-        </a>
+        <x-back-link href="/"/>
         {{-- form container --}}
         <form wire:submit="authenticate">
-            <div class="flex flex-col gap-1 justify-center items-center rounded-xl border-2 border-muted/30 bg-white sm:px-5 p-6 sm:pt-8 sm:pb-9 w-full sm:w-sm">
+            <div class="flex flex-col gap-1 justify-center items-center rounded-xl border border-muted/20 bg-white shadow-sm sm:px-5 p-6 sm:pt-8 sm:pb-9 w-full sm:w-sm">
                 {{-- login icon --}}
                 <div class="bg-green rounded-xl px-3 py-2.5 text-white w-fit">
                     <x-icons.login/>
@@ -52,12 +48,12 @@ new class extends Component
                 {{-- email field --}}
                 <x-label-input class="mt-6" label="Email" propertyName="email" type="email" placeholder="youremail@mail.com" />
                 {{-- password field --}}
-                <label class="text-primary font-medium text-sm mt-4 w-full tracking-wide">Password</label>
+                <label for="password" class="text-primary font-medium text-xs mt-4 w-full tracking-wide">Password</label>
                 <div class="relative w-full mt-1" x-data="{ show: false }">
-                    <input wire:model="password" :type="show ? 'text' : 'password'" placeholder="yourpassword"
-                        class="w-full border border-muted/30 bg-background rounded-lg px-3 py-2 pr-10 font-normal text-primary focus:border-secondary/50 focus:ring-1 focus:ring-secondary/50">
+                    <input id="password" autocomplete="current-password" wire:model="password" :type="show ? 'text' : 'password'" placeholder="yourpassword"
+                        class="w-full border border-muted/30 bg-background rounded-lg px-3 py-2 pr-10 text-base text-primary outline-none transition placeholder:text-muted/60 focus:border-secondary/50 focus:ring-2 focus:ring-secondary/15 sm:text-sm">
                     
-                    <button type="button" @click="show = !show" 
+                    <button type="button" aria-label="Show or hide password" @click="show = !show" 
                         class="absolute inset-y-0 right-0 pr-3 flex items-center text-muted hover:text-primary transition-colors outline-none">
                         <div x-show="!show"><x-icons.eye-slashed size="size-5"/></div>
                         <div x-show="show" x-cloak><x-icons.eye size="size-5"/></div>

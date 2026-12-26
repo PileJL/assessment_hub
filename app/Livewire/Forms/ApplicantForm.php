@@ -14,7 +14,7 @@ class ApplicantForm extends Form
 
     public $applicant;
 
-    #[Validate('required|integer|min:0|unique:applicants,applicantID')]
+    #[Validate('required|integer|min:0|unique:applicants,applicantID', as: 'applicant ID')]
     public $applicantID;
     #[Validate('required|string|min:3|max:255')]
     public $fullName;
@@ -22,35 +22,35 @@ class ApplicantForm extends Form
     public $height;
     #[Validate('required|numeric|min:10|max:500')]
     public $weight;
-    #[Validate('required|string')]
+    #[Validate('nullable|string')]
     public $remarks;
 
     /** Skills Fitness Results */
-    #[Validate('required|numeric|min:0')]
+    #[Validate('required|numeric|min:0|max:999.99')]
     public $stickDropTestResult;
-    #[Validate('required|numeric|min:0')]
+    #[Validate('required|numeric|min:0|max:999.99')]
     public $standingLongJumpResult;
-    #[Validate('required|numeric|min:0')]
+    #[Validate('required|numeric|min:0|max:999.99')]
     public $hexagonAgilityResult;
-    #[Validate('required|numeric|min:0')]
+    #[Validate('required|numeric|min:0|max:999.99')]
     public $fortyMeterSprinthResult;
-    #[Validate('required|numeric|min:0')]
+    #[Validate('required|numeric|min:0|max:999.99')]
     public $leftStorkBalanceStandResult;
-    #[Validate('required|numeric|min:0')]
+    #[Validate('required|numeric|min:0|max:999.99')]
     public $rightStorkBalanceStandResult;
-    #[Validate('required|numeric|min:0')]
+    #[Validate('required|numeric|min:0|max:999.99')]
     public $jugglingResult;
 
     /** Health Fitness Results */
-    #[Validate('required|integer|min:0')]
+    #[Validate('required|integer|min:0|max:999')]
     public $pushUpsResult;
-    #[Validate('required|numeric|min:0')]
+    #[Validate('required|numeric|min:0|max:999.99')]
     public $sitAndReachResult;
-    #[Validate('required|integer|min:0')]
+    #[Validate('required|integer|min:0|max:999')]
     public $threeMinStepBeforeResult;
-    #[Validate('required|numeric|min:0')]
+    #[Validate('required|integer|min:0|max:999')]
     public $threeMinStepAfterResult;
-    #[Validate('required|numeric|min:0')]
+    #[Validate('required|numeric|min:0|max:999.99')]
     public $plankTestResult;
 
     public function setApplicant(Applicant $applicant)
@@ -90,7 +90,7 @@ class ApplicantForm extends Form
 
         DB::transaction(function () {
             // 1. Create the Applicant
-            $applicant = Applicant::create($this->only('applicantID', 'fullName', 'height', 'weight', 'remarks') + ['timestampCreatedAt' => now()]);
+            $applicant = Applicant::create([...$this->only('applicantID', 'fullName', 'height', 'weight'), 'remarks' => $this->remarks ?: null, 'timestampCreatedAt' => now()]);
 
             // 2. Create the Skills Fitness Record
             $applicant->skillsFitness()->create($this->only('stickDropTestResult', 'standingLongJumpResult', 'hexagonAgilityResult', 'fortyMeterSprinthResult',
@@ -109,29 +109,29 @@ class ApplicantForm extends Form
             'fullName' => 'required|string|min:3|max:255',
             'height' => 'required|numeric|min:0.5|max:3.0',
             'weight' => 'required|numeric|min:10|max:500',
-            'remarks' => 'required|string',
-            'stickDropTestResult' => 'required|numeric|min:0',
-            'standingLongJumpResult' => 'required|numeric|min:0',
-            'hexagonAgilityResult' => 'required|numeric|min:0',
-            'fortyMeterSprinthResult' => 'required|numeric|min:0',
-            'leftStorkBalanceStandResult' => 'required|numeric|min:0',
-            'rightStorkBalanceStandResult' => 'required|numeric|min:0',
-            'jugglingResult' => 'required|numeric|min:0',
-            'pushUpsResult' => 'required|integer|min:0',
-            'sitAndReachResult' => 'required|numeric|min:0',
-            'threeMinStepBeforeResult' => 'required|integer|min:0',
-            'threeMinStepAfterResult' => 'required|integer|min:0',
-            'plankTestResult' => 'required|numeric|min:0',
+            'remarks' => 'nullable|string',
+            'stickDropTestResult' => 'required|numeric|min:0|max:999.99',
+            'standingLongJumpResult' => 'required|numeric|min:0|max:999.99',
+            'hexagonAgilityResult' => 'required|numeric|min:0|max:999.99',
+            'fortyMeterSprinthResult' => 'required|numeric|min:0|max:999.99',
+            'leftStorkBalanceStandResult' => 'required|numeric|min:0|max:999.99',
+            'rightStorkBalanceStandResult' => 'required|numeric|min:0|max:999.99',
+            'jugglingResult' => 'required|numeric|min:0|max:999.99',
+            'pushUpsResult' => 'required|integer|min:0|max:999',
+            'sitAndReachResult' => 'required|numeric|min:0|max:999.99',
+            'threeMinStepBeforeResult' => 'required|integer|min:0|max:999',
+            'threeMinStepAfterResult' => 'required|integer|min:0|max:999',
+            'plankTestResult' => 'required|numeric|min:0|max:999.99',
         ]);
         DB::transaction(function () {
-            // 1. Create the Applicant
-            $this->applicant->update($this->only('applicantID', 'fullName', 'height', 'weight', 'remarks') + ['timestampCreatedAt' => now()]);
+            // 1. Update the Applicant (the ID never changes)
+            $this->applicant->update([...$this->only('fullName', 'height', 'weight'), 'remarks' => $this->remarks ?: null, 'timestampCreatedAt' => now()]);
 
-            // 2. Create the Skills Fitness Record
+            // 2. Update the Skills Fitness Record
             $this->applicant->skillsFitness()->update($this->only('stickDropTestResult', 'standingLongJumpResult', 'hexagonAgilityResult', 'fortyMeterSprinthResult',
                 'leftStorkBalanceStandResult', 'rightStorkBalanceStandResult', 'jugglingResult'));
 
-            // 3. Create the Health Fitness Record
+            // 3. Update the Health Fitness Record
             $this->applicant->healthFitness()->update($this->only('pushUpsResult', 'sitAndReachResult', 'threeMinStepBeforeResult', 'threeMinStepAfterResult', 'plankTestResult'));
         });
     }
